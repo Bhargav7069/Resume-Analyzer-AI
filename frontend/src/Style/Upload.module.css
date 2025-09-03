@@ -1,0 +1,235 @@
+/* src/pages/Upload.module.css */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
+.uploadPage {
+    min-height: 100vh;
+    background-color: #f3f4f6; /* A light, neutral background */
+    font-family: 'Inter', sans-serif;
+    color: #1f2937;
+}
+
+.navbar {
+    background-color: #ffffff;
+    padding: 1.25rem 2.5rem;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+    position: sticky;
+    top: 0;
+    z-index: 10;
+}
+
+.logo {
+    font-size: 1.75rem;
+    font-weight: 800;
+    color: #6d28d9;
+    cursor: pointer;
+}
+
+.mainContent {
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    padding: 3rem 1.5rem;
+}
+
+.contentWrapper {
+    width: 100%;
+    max-width: 800px;
+    background-color: #ffffff;
+    border-radius: 1rem;
+    box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1);
+    padding: 2.5rem 3rem;
+}
+
+.headerSection {
+    text-align: center;
+    margin-bottom: 2.5rem;
+}
+
+.headerSection h2 {
+    font-size: 2.25rem;
+    font-weight: 800;
+    margin-bottom: 0.75rem;
+}
+
+.headerSection p {
+    font-size: 1.1rem;
+    color: #4b5563;
+    max-width: 600px;
+    margin: 0 auto;
+}
+
+.formContainer {
+    display: flex;
+    flex-direction: column;
+    gap: 2rem;
+}
+
+.step {
+    display: flex;
+    flex-direction: column;
+}
+
+.step label {
+    font-size: 1rem;
+    font-weight: 600;
+    margin-bottom: 0.75rem;
+    color: #374151;
+}
+
+.step textarea {
+    width: 100%;
+    padding: 1rem;
+    border-radius: 0.5rem;
+    border: 1px solid #d1d5db;
+    font-family: 'Inter', sans-serif;
+    font-size: 1rem;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.step textarea:focus {
+    outline: none;
+    border-color: #6d28d9;
+    box-shadow: 0 0 0 3px rgba(109, 40, 217, 0.2);
+}
+
+.step textarea:disabled {
+    background-color: #f3f4f6;
+    cursor: not-allowed;
+}
+
+/* Dropzone Styles */
+.dropzone {
+    border: 2px dashed #d1d5db;
+    border-radius: 0.5rem;
+    padding: 2.5rem;
+    text-align: center;
+    cursor: pointer;
+    transition: border-color 0.2s, background-color 0.2s;
+    background-color: #f9fafb;
+}
+
+.dropzone:hover,
+.dropzoneActive {
+    border-color: #6d28d9;
+    background-color: #f5f3ff;
+}
+
+.uploadIcon {
+    color: #8b5cf6;
+    margin-bottom: 1rem;
+}
+
+.dropzone p {
+    color: #4b5563;
+    line-height: 1.5;
+}
+
+/* File Preview Styles */
+.filePreview {
+    display: flex;
+    align-items: center;
+    padding: 1rem;
+    border-radius: 0.5rem;
+    background-color: #f3f4f6;
+    border: 1px solid #e5e7eb;
+}
+
+.fileIcon {
+    color: #6d28d9;
+    margin-right: 1rem;
+}
+
+.fileInfo {
+    flex-grow: 1;
+    display: flex;
+    flex-direction: column;
+    text-align: left;
+    overflow: hidden;
+}
+
+.fileName {
+    font-weight: 500;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.fileSize {
+    font-size: 0.875rem;
+    color: #6b7280;
+}
+
+.removeButton {
+    background: none;
+    border: none;
+    color: #ef4444;
+    cursor: pointer;
+    padding: 0.5rem;
+    border-radius: 50%;
+    transition: background-color 0.2s;
+}
+
+.removeButton:hover {
+    background-color: #fee2e2;
+}
+
+/* Action Button Styles */
+.actionButtonContainer {
+    margin-top: 2.5rem;
+    text-align: center;
+}
+
+.actionButton {
+    width: 100%;
+    max-width: 400px;
+    padding: 1rem;
+    font-size: 1.125rem;
+    font-weight: 600;
+    border-radius: 0.5rem;
+    border: none;
+    cursor: pointer;
+    transition: background-color 0.3s, transform 0.2s;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+    background-color: #6d28d9;
+    color: #ffffff;
+}
+
+.actionButton:hover:not(:disabled) {
+    background-color: #5b21b6;
+    transform: translateY(-2px);
+}
+
+.actionButton:disabled {
+    background-color: #d1d5db;
+    cursor: not-allowed;
+}
+
+/* Button states */
+.actionButton.generateReady {
+    background-color: #16a34a; /* Green for go */
+}
+.actionButton.generateReady:hover:not(:disabled) {
+    background-color: #15803d;
+}
+
+.actionButton.uploading {
+    background-color: #9ca3af;
+}
+
+.spinner {
+    width: 20px;
+    height: 20px;
+    border: 3px solid rgba(255, 255, 255, 0.3);
+    border-top-color: #ffffff;
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+    to {
+        transform: rotate(360deg);
+    }
+}

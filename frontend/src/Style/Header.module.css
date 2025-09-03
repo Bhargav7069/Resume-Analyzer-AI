@@ -1,0 +1,77 @@
+.header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1.25rem; /* p-5 */
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1); /* shadow-md */
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 20;
+}
+
+.logoContainer {
+    display: none; 
+}
+
+.logo {
+    font-size: 1.125rem; 
+    font-weight: 800; /* font-extrabold */
+    letter-spacing: -0.025em; /* tracking-wide */
+    color: #7e22ce; /* text-purple-700 */
+    cursor: pointer;
+}
+
+.controls {
+    display: flex;
+    align-items: center;
+    gap: 1rem; /* gap-4 */
+    width: 100%; /* w-full */
+    justify-content: space-between;
+}
+
+.generateButton {
+    padding: 0.5rem 1rem; /* px-4 py-2 */
+    background-color: #f5f3ff; /* bg-purple-100 */
+    color: #7e22ce; /* text-purple-700 */
+    border-radius: 0.5rem; /* rounded-lg */
+    border: none;
+    cursor: pointer;
+    transition: background-color 0.2s ease-in-out;
+    margin-left: auto; /* ml-auto */
+}
+
+.generateButton:hover {
+    background-color: #ede9fe; /* hover:bg-purple-200 */
+}
+
+.profile {
+    position: relative;
+}
+
+.profileImage {
+    width: 2.5rem; /* w-10 */
+    height: 2.5rem; /* h-10 */
+    border-radius: 9999px; /* rounded-full */
+}
+
+/* Small screens and up */
+@media (min-width: 640px) {
+    .logoContainer {
+        display: block; /* sm:block */
+    }
+    .controls {
+        width: auto; /* sm:w-auto */
+    }
+    .generateButton {
+        margin-left: 0; /* sm:ml-0 */
+    }
+}
+
+/* Medium screens and up */
+@media (min-width: 768px) {
+    .logo {
+        font-size: 1.875rem; /* md:text-3xl */
+    }
+}

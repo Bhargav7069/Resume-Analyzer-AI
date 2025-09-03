@@ -1,0 +1,312 @@
+
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
+body {
+    font-family: 'Inter', sans-serif;
+}
+
+.dashboardContainer {
+    display: flex;
+    min-height: 100vh;
+    background-color: #f8f9fa;
+    position: relative;
+    overflow-x: hidden;
+}
+
+.mainContent {
+    flex-grow: 1;
+    display: flex;
+    flex-direction: column;
+    transition: margin-right 0.4s ease;
+}
+
+.content {
+    padding: 2rem;
+    max-width: 1400px;
+    width: 100%;
+    margin: 6rem auto 2rem auto;
+}
+
+.welcomeHeader {
+    margin-bottom: 2.5rem;
+}
+
+.welcomeHeader h1 {
+    font-size: 2.5rem;
+    font-weight: 800;
+    color: #212529;
+}
+
+.welcomeHeader p {
+    font-size: 1.1rem;
+    color: #6c757d;
+    margin-top: 0.5rem;
+}
+
+.userName {
+    color: #5a32a3;
+}
+
+/* Resume Grid and Cards */
+.resumeGrid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 2rem;
+}
+
+.resumeCard {
+    background-color: #ffffff;
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+    cursor: pointer;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.resumeCard:hover {
+    transform: translateY(-8px);
+    box-shadow: 0 12px 24px rgba(0, 0, 0, 0.1);
+}
+
+.imageContainer {
+    position: relative;
+    overflow: hidden;
+}
+
+.resumeImage {
+    width: 100%;
+    aspect-ratio: 8.5 / 11;
+    object-fit: cover;
+    object-position: top;
+    transition: transform 0.4s ease;
+}
+
+.resumeCard:hover .resumeImage {
+    transform: scale(1.05);
+}
+
+.viewOverlay {
+    position: absolute;
+    inset: 0;
+    background-color: rgba(0, 0, 0, 0.6);
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 600;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+}
+
+.resumeCard:hover .viewOverlay {
+    opacity: 1;
+}
+
+.cardFooter {
+    padding: 1rem 1.25rem;
+    font-weight: 600;
+    color: #343a40;
+    text-align: center;
+    border-top: 1px solid #e9ecef;
+}
+
+/* No Resumes Placeholder */
+.noResumes {
+    grid-column: 1 / -1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 4rem;
+    border: 2px dashed #dee2e6;
+    border-radius: 16px;
+    text-align: center;
+}
+
+.noResumes h2 {
+    font-size: 1.75rem;
+    font-weight: 700;
+    color: #495057;
+}
+
+.noResumes p {
+    margin-top: 0.5rem;
+    margin-bottom: 2rem;
+    color: #6c757d;
+    max-width: 400px;
+}
+
+.createButton {
+    background: linear-gradient(45deg, #7b2cbf, #5a32a3);
+    color: white;
+    padding: 1rem 2.5rem;
+    border-radius: 50px;
+    font-size: 1.1rem;
+    font-weight: 600;
+    border: none;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 15px rgba(90, 50, 163, 0.4);
+}
+
+.createButton:hover {
+    transform: scale(1.05);
+    box-shadow: 0 6px 20px rgba(90, 50, 163, 0.5);
+}
+
+/* Sidebar Drawer */
+.sidebar {
+    position: fixed;
+    top: 0;
+    right: 0;
+    width: 90%;
+    max-width: 600px;
+    height: 100%;
+    background-color: #ffffff;
+    box-shadow: -10px 0 30px rgba(0, 0, 0, 0.1);
+    z-index: 1000;
+    transform: translateX(100%);
+    transition: transform 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    display: flex;
+    flex-direction: column;
+}
+
+.sidebarOpen {
+    transform: translateX(0);
+}
+
+.sidebarHeader {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1rem 1.5rem;
+    border-bottom: 1px solid #e9ecef;
+    position: sticky;
+    top: 0;
+    background-color: #ffffff;
+    z-index: 1;
+}
+
+.sidebarHeader h3 {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: #5a32a3;
+}
+
+.closeButton {
+    background: none;
+    border: none;
+    font-size: 2.5rem;
+    line-height: 1;
+    cursor: pointer;
+    color: #adb5bd;
+    transition: color 0.2s;
+}
+
+.closeButton:hover {
+    color: #212529;
+}
+
+.sidebarContent {
+    padding: 1.5rem;
+    overflow-y: auto;
+    flex-grow: 1;
+}
+
+.contentBlock {
+    margin-bottom: 2.5rem;
+}
+
+.blockTitle {
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: #343a40;
+    margin-bottom: 1rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 2px solid #e0cffc;
+}
+
+.blockText {
+    color: #495057;
+    line-height: 1.7;
+}
+
+.blockText ul {
+    list-style: none;
+    padding-left: 0;
+}
+
+.blockText li {
+    padding-left: 1.5rem;
+    position: relative;
+}
+
+.blockText li::before {
+    content: '•';
+    position: absolute;
+    left: 0;
+    color: #5a32a3;
+    font-weight: bold;
+}
+
+.sidebarResumeImage {
+    width: 100%;
+    border-radius: 8px;
+    border: 1px solid #e9ecef;
+    margin-bottom: 1rem;
+}
+
+.downloadButton {
+    display: inline-block;
+    width: 100%;
+    text-align: center;
+    background-color: #5a32a3;
+    color: #fff;
+    padding: 0.75rem 1.5rem;
+    border-radius: 8px;
+    text-decoration: none;
+    font-weight: 500;
+    transition: background-color 0.3s;
+}
+
+.downloadButton:hover {
+    background-color: #492885;
+}
+
+/* Loading and Overlay */
+.loadingScreen {
+    width: 100vw;
+    height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 1.5rem;
+    font-weight: 600;
+}
+
+.overlay {
+    position: fixed;
+    inset: 0;
+    background-color: rgba(0, 0, 0, 0.4);
+    z-index: 999;
+}
+
+
+.cardFooter {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 5px 10px;
+  border-top: 1px solid #ddd;
+}
+
+.deleteIcon {
+  cursor: pointer;
+  font-size: 16px;
+  color: #ef4444;
+  transition: transform 0.2s;
+}
+
+.deleteIcon:hover {
+  transform: scale(1.2);
+}

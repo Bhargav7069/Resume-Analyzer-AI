@@ -1,0 +1,130 @@
+/* src/pages/Register.module.css */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
+body {
+    margin: 0;
+    font-family: 'Inter', sans-serif;
+    background-color: #f8fafc; /* Page background color from screenshot */
+}
+
+.registerPage {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem;
+    box-sizing: border-box;
+}
+
+.formContainer {
+    width: 100%;
+    max-width: 450px;
+}
+
+/* Header Styles */
+.header {
+    text-align: center;
+    margin-bottom: 2.5rem;
+}
+
+.mainTitle {
+    font-size: 1.25rem; /* ~20px */
+    font-weight: 700;
+  color: #6d28d9;
+    margin: 0 0 0.75rem 0;
+}
+
+.subTitle {
+    font-size: 1.875rem; /* ~30px */
+    font-weight: 600;
+    color: #0f172a;
+    margin: 0 0 0.75rem 0;
+}
+
+.description {
+    font-size: 1rem; /* ~16px */
+    color: #64748b; /* Greyish color */
+    margin: 0;
+}
+
+/* Form Styles */
+.registerForm {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+}
+
+.inputGroup {
+    text-align: left;
+}
+
+.inputGroup label {
+    display: block;
+    font-size: 0.875rem; /* 14px */
+    font-weight: 500;
+    color: #475569;
+    margin-bottom: 0.5rem;
+}
+
+.inputGroup input {
+    width: 100%;
+    padding: 0.875rem 1rem;
+    box-sizing: border-box;
+    border-radius: 0.75rem; /* 12px, for the rounded look */
+    border: 1px solid #e2e8f0; /* Light grey border */
+    background-color: #ffffff;
+    font-size: 1rem;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.inputGroup input::placeholder {
+    color: #94a3b8;
+}
+
+.inputGroup input:focus {
+    outline: none;
+    border-color: #8b5cf6; /* A lighter purple for focus */
+    box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.2);
+}
+
+.submitButton {
+    width: 100%;
+    margin-top: 1rem;
+    padding: 1rem;
+    font-size: 1rem;
+    font-weight: 600;
+    border-radius: 0.75rem; /* 12px */
+    border: none;
+    cursor: pointer;
+    background-color: #7c3aed; /* The solid purple color */
+    color: #ffffff;
+    transition: background-color 0.2s ease-in-out;
+}
+
+.submitButton:hover:not(:disabled) {
+    background-color: #6d28d9; /* A slightly darker purple on hover */
+}
+
+.submitButton:disabled {
+    background-color: #c4b5fd;
+    cursor: not-allowed;
+}
+
+/* Footer Link Styles */
+.footerText {
+    margin-top: 1.5rem;
+    text-align: center;
+    font-size: 0.95rem;
+    color: #475569;
+}
+
+.loginLink {
+    color: #7c3aed;
+    font-weight: 500;
+    text-decoration: none;
+}
+
+.loginLink:hover {
+    text-decoration: underline;
+}
