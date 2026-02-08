@@ -1,7 +1,7 @@
-const jwt = require("jsonwebtoken");
-const userModel = require("../models/user.model");
+import jwt from "jsonwebtoken";
+import userModel from "../models/user.model.js";
 
-exports.isAuthenticated = async (req, res, next) => {
+export const isAuthenticated = async (req, res, next) => {
     try {
         const { accessToken } = req.cookies;
 

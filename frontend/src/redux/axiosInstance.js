@@ -9,7 +9,7 @@ const axiosInstance = axios.create({
 });
 
 axiosInstance.interceptors.response.use(
-  (response) => response, 
+  (response) => response,
   async (error) => {
     const originalRequest = error.config;
 
@@ -33,7 +33,7 @@ axiosInstance.interceptors.response.use(
       }
     }
 
-    return Promise.reject(error); 
+    return Promise.reject(error);
   }
 );
 

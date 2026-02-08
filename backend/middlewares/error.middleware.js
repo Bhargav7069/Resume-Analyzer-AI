@@ -1,8 +1,5 @@
-// src/middlewares/error.middleware.js
+import ErrorHandler from '../utils/errorHandler.js';
 
-const ErrorHandler = require('../utils/errorHandler');
-
-// Global error handling middleware
 const errorMiddleware = (err, req, res, next) => {
     // Set default error status and message
     err.statusCode = err.statusCode || 500;
@@ -47,4 +44,4 @@ const errorMiddleware = (err, req, res, next) => {
     });
 };
 
-module.exports = errorMiddleware;
+export default errorMiddleware;

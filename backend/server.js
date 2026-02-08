@@ -1,41 +1,43 @@
-const express = require('express');
-const cors = require('cors');
-const cookieParser = require('cookie-parser');
-const connectDB = require('./database/database');
-const userRouter = require('./routes/user.routes');
-const analyzeRouter = require('./routes/analysis.routes');
-const insightsRouter = require('./routes/insights.routes');
-const errorMiddleware = require('./middlewares/error.middleware');
+import express from 'express';
+import cors from 'cors';
+import cookieParser from 'cookie-parser';
+import config from './config/config.js';
+import connectDB from './database/database.js';
+import userRouter from './routes/user.routes.js';
+import analyzeRouter from './routes/analysis.routes.js';
+import insightsRouter from './routes/insights.routes.js';
+import errorMiddleware from './middlewares/error.middleware.js';
+import { connectRedis } from './config/redis.js';
 
+// Initialize Express
 const app = express();
 
-// CORS configuration
-const corsOptions = {
-    origin: ['http://localhost:5173',],
+// Database Connection
+connectDB();
+
+// Redis Connection
+connectRedis();
+
+// Middlewares
+app.use(cors({
+    origin: ['http://localhost:5173'],
     credentials: true,
-};
-
-app.use(cors(corsOptions));
-// app.use(cors());
-
+}));
 app.use(express.json());
 app.use(cookieParser());
 app.use(express.urlencoded({ extended: true }));
 
-
-connectDB();
-
-// api
-app.use("/api/v1/user", userRouter);
+// API Routes
+app.use("/api/v1/user/auth", userRouter);
 app.use("/api/v1/analyze", analyzeRouter);
 app.use("/api/v1/insights", insightsRouter);
 
-
+// Global Error Handler
 app.use(errorMiddleware);
 
-app.listen(8000, 'localhost', () => {
-    console.log("Server is running on http://localhost:8000");
+// Server Startup
+const { PORT } = config;
+app.listen(PORT, 'localhost', () => {
+    console.log(`🚀 Server running on http://localhost:${PORT}`);
+    console.log(`💡 Mode: ${config.NODE_ENV}`);
 });
-
-
-

@@ -1,5 +1,5 @@
-const { body, validationResult } = require('express-validator');
-const userModel = require('../models/user.model');
+import { body, validationResult } from 'express-validator';
+import userModel from '../models/user.model.js';
 
 /**
  * @description Middleware to handle validation errors from express-validator.
@@ -17,7 +17,7 @@ const handleValidationErrors = (req, res, next) => {
 /**
  * @description Validation rules for the user registration endpoint.
  */
-const registerValidator = [
+export const registerValidator = [
     body('name')
         .trim()
         .notEmpty().withMessage('Name is required.')
@@ -36,7 +36,7 @@ const registerValidator = [
 
     body('password')
         .notEmpty().withMessage('Password is required.')
-        .isLength({ min: 6 }).withMessage('Password must be at least 6 characters long.'),
+        .isLength({ min: 8 }).withMessage('Password must be at least 8 characters long.'),
 
     handleValidationErrors,
 ];
@@ -44,19 +44,14 @@ const registerValidator = [
 /**
  * @description Validation rules for the user login endpoint.
  */
-const loginValidator = [
+export const loginValidator = [
     body('email')
         .trim()
         .notEmpty().withMessage('Email is required.')
         .isEmail().withMessage('Please provide a valid email address.'),
-    
+
     body('password')
         .notEmpty().withMessage('Password is required.'),
 
     handleValidationErrors,
 ];
-
-module.exports = {
-    registerValidator,
-    loginValidator
-};

@@ -6,7 +6,7 @@ import axios from 'axios';
 import Header from '../layouts/Header';
 import styles from '../Style/Dashboard.module.css';
 import { toast, Toaster } from 'react-hot-toast';
-import { FiTrash2 } from 'react-icons/fi'; 
+import { FiTrash2 } from 'react-icons/fi';
 
 const Dashboard = () => {
   const { user, isAuthenticated, loading } = useSelector((state) => state.user);
@@ -52,52 +52,52 @@ const Dashboard = () => {
 
   // Delete resume handler
 
-const handleDeleteResume = useCallback(async (resumeId) => {
-  // Custom confirmation using toast
- const confirmDelete = await new Promise((resolve) => {
-  const id = toast(
-    <div>
-      <p>Are you sure you want to delete this resume?</p>
-      <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: 10 }}>
-        <button
-          onClick={() => { toast.dismiss(id); resolve(true); }}
-          style={{ padding: '5px 10px', background: 'red', color: '#fff', border: 'none', borderRadius: 4 }}
-        >
-          Yes
-        </button>
-        <button
-          onClick={() => { toast.dismiss(id); resolve(false); }}
-          style={{ padding: '5px 10px', background: 'gray', color: '#fff', border: 'none', borderRadius: 4 }}
-        >
-          No
-        </button>
-      </div>
-    </div>,
-    { autoClose: false, closeOnClick: false, closeButton: false }
-  );
-});
+  const handleDeleteResume = useCallback(async (resumeId) => {
+    // Custom confirmation using toast
+    const confirmDelete = await new Promise((resolve) => {
+      const id = toast(
+        <div>
+          <p>Are you sure you want to delete this resume?</p>
+          <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: 10 }}>
+            <button
+              onClick={() => { toast.dismiss(id); resolve(true); }}
+              style={{ padding: '5px 10px', background: 'red', color: '#fff', border: 'none', borderRadius: 4 }}
+            >
+              Yes
+            </button>
+            <button
+              onClick={() => { toast.dismiss(id); resolve(false); }}
+              style={{ padding: '5px 10px', background: 'gray', color: '#fff', border: 'none', borderRadius: 4 }}
+            >
+              No
+            </button>
+          </div>
+        </div>,
+        { autoClose: false, closeOnClick: false, closeButton: false }
+      );
+    });
 
 
-  if (!confirmDelete) return;
+    if (!confirmDelete) return;
 
-  try {
-    const { data } = await axios.delete(
-      `http://localhost:8000/api/v1/user/resumes/${resumeId}`,
-      { withCredentials: true }
-    );
+    try {
+      const { data } = await axios.delete(
+        `http://localhost:8000/api/v1/user/resumes/${resumeId}`,
+        { withCredentials: true }
+      );
 
-    if (data.success) {
-      toast.success("Resume deleted successfully!");
-      setResumes(data.resumes);
-      if (selectedResume?._id === resumeId) setSelectedResume(null);
-    } else {
-      toast.error(data.message || "Failed to delete resume.");
+      if (data.success) {
+        toast.success("Resume deleted successfully!");
+        setResumes(data.resumes);
+        if (selectedResume?._id === resumeId) setSelectedResume(null);
+      } else {
+        toast.error(data.message || "Failed to delete resume.");
+      }
+    } catch (error) {
+      console.error("Delete Resume Error:", error);
+      toast.error("An error occurred while deleting the resume.");
     }
-  } catch (error) {
-    console.error("Delete Resume Error:", error);
-    toast.error("An error occurred while deleting the resume.");
-  }
-}, [selectedResume]);
+  }, [selectedResume]);
 
 
   if (loading || !user) return <div className={styles.loadingScreen}>Loading Dashboard...</div>;
@@ -132,18 +132,18 @@ const handleDeleteResume = useCallback(async (resumeId) => {
                     />
                     <div className={styles.viewOverlay}>View Details</div>
                   </div>
-            <div className={styles.cardFooter}>
-  <p>{`Analysis #${index + 1}`}</p>
-  {/* Delete Icon */}
-  <FiTrash2
-    className={styles.deleteIcon}
-    onClick={(e) => {
-      e.stopPropagation(); // Prevent opening sidebar
-      handleDeleteResume(resume._id);
-    }}
-    title="Delete Resume"
-  />
-</div>
+                  <div className={styles.cardFooter}>
+                    <p>{`Analysis #${index + 1}`}</p>
+                    {/* Delete Icon */}
+                    <FiTrash2
+                      className={styles.deleteIcon}
+                      onClick={(e) => {
+                        e.stopPropagation(); // Prevent opening sidebar
+                        handleDeleteResume(resume._id);
+                      }}
+                      title="Delete Resume"
+                    />
+                  </div>
 
                 </div>
               ))

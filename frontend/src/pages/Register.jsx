@@ -33,8 +33,8 @@ const Register = () => {
       toast.error('Passwords do not match!');
       return;
     }
-    if (formData.password.length < 6) {
-      toast.error('Password must be at least 6 characters long.');
+    if (formData.password.length < 8) {
+      toast.error('Password must be at least 8 characters long.');
       return;
     }
 
@@ -110,7 +110,7 @@ const Register = () => {
                 name="password"
                 type="password"
                 required
-                placeholder="Minimum 6 characters"
+                placeholder="Minimum 8 characters"
                 value={formData.password}
                 onChange={handleChange}
               />

@@ -1,126 +1,113 @@
-require("dotenv").config();
-const cloudinary = require("cloudinary").v2;
-const { GoogleGenerativeAI } = require("@google/generative-ai");
-const fs = require("fs");
-const pdfParse = require("pdf-parse");
-const mammoth = require("mammoth");
-const User = require("../models/user.model");
+import fs from "fs";
+import pdfParse from "pdf-parse/lib/pdf-parse.js";
+import mammoth from "mammoth";
+import User from "../models/user.model.js";
+import { analyzeResumeFull } from "../utils/geminiHelper.js";
+import ErrorHandler from "../utils/errorHandler.js";
+import catchAsync from "../utils/catchAsync.js";
+import { v2 as cloudinary } from "cloudinary";
+import config from "../config/config.js";
+import redisClient from "../config/redis.js";
+
 
 // Cloudinary config
 cloudinary.config({
-  cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
-  api_key: process.env.CLOUDINARY_API_KEY,
-  api_secret: process.env.CLOUDINARY_API_SECRET,
+  cloud_name: config.CLOUDINARY.CLOUD_NAME,
+  api_key: config.CLOUDINARY.API_KEY,
+  api_secret: config.CLOUDINARY.API_SECRET,
 });
 
-// Gemini setup
-const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY);
-
-// Upload to Cloudinary
-const uploadToCloudinary = async (filePath) => {
-  const res = await cloudinary.uploader.upload(filePath, { resource_type: "auto" });
-  return res.public_id;
-};
-
-// Extract text from PDF/DOCX
+/**
+ * Utility: Extract text from PDF or DOCX file
+ */
 const extractTextFromFile = async (file) => {
+  if (!file) throw new Error("No file provided");
+
+  const dataBuffer = fs.readFileSync(file.path);
+
   if (file.mimetype === "application/pdf") {
-    const dataBuffer = fs.readFileSync(file.path);
-    return (await pdfParse(dataBuffer)).text;
-  } else if (file.mimetype === "application/vnd.openxmlformats-officedocument.wordprocessingml.document") {
-    return (await mammoth.extractRawText({ path: file.path })).value;
-  } else {
-    throw new Error("Unsupported file type. Upload a PDF or DOCX.");
+    const data = await pdfParse(dataBuffer);
+    return data.text;
   }
+
+  if (file.mimetype === "application/vnd.openxmlformats-officedocument.wordprocessingml.document") {
+    const result = await mammoth.extractRawText({ path: file.path });
+    return result.value;
+  }
+
+  throw new Error("Unsupported file format. Please use PDF or DOCX.");
 };
 
-// Gemini Extraction
-const extractWithGemini = async (resumeText) => {
-  const model = genAI.getGenerativeModel({ model: "gemini-1.5-flash" });
-
-  const prompt = `
-Extract the following information from this resume.
-Return the output STRICTLY as a JSON object with the following keys: "education", "experience", "skills", "certifications", "projects", "achievements", "summary".
-Each value should be a single string containing the extracted information for that section. If a section is not found, its value should be an empty string.
-
-Resume:
-${resumeText}
-
-VERY IMPORTANT: Only return pure JSON. No explanations or formatting.
-`;
-
-  const result = await model.generateContent(prompt);
-  const responseText = (await result.response).text();
-
+/**
+ * Utility: Upload file to Cloudinary and return public_id
+ */
+const uploadToCloudinary = async (filePath) => {
   try {
-    let cleanedText = responseText.trim().replace(/^```json|```/g, "").trim();
-    return JSON.parse(cleanedText);
+    const res = await cloudinary.uploader.upload(filePath, { resource_type: "auto" });
+    return res.public_id;
   } catch (error) {
-    console.error("Error parsing Gemini extraction response:", error);
-    return { education: "", experience: "", skills: "", certifications: "", projects: "", achievements: "", summary: "" };
+    console.error("Cloudinary upload failed:", error.message);
+    return "upload_failed";
   }
 };
 
-// Gemini Analysis
-const generateInsights = async (resumeText, jobDescription) => {
-  const model = genAI.getGenerativeModel({ model: "gemini-1.5-flash" });
+/**
+ * Main Resume Analysis Controller
+ */
+export const resumeAnalysis = catchAsync(async (req, res, next) => {
+  const { jobDescription } = req.body;
+  const file = req.file;
 
-  const prompt = `
-Given the resume and job description below, generate the following:
-- matchingScore (number between 0 and 100)
-- skillGapAnalysis
-- sectionWiseAnalysis
-- overallAnalysis
-
-Return the result in JSON format.
-
-Resume:
-${resumeText}
-
-Job Description:
-${jobDescription}
-`;
-
-  const result = await model.generateContent(prompt);
-  const responseText = (await result.response).text();
-
-  try {
-    return JSON.parse(responseText);
-  } catch (error) {
-    console.error("Error parsing Gemini insights response:", error);
-    return { rawResponse: responseText };
+  if (!file || !jobDescription) {
+    if (file?.path) fs.unlinkSync(file.path);
+    return next(new ErrorHandler("Resume file and job description are required.", 400));
   }
-};
 
-// Main analysis controller
-exports.resumeAnalysis = async (req, res) => {
   try {
-    const userId = req.user._id;
-    const { jobDescription } = req.body;
-    const file = req.file;
+    // 1. Extract text (critical step)
+    const resumeText = await extractTextFromFile(file);
 
-    if (!file || !jobDescription) {
-      return res.status(400).json({ message: "Resume file and job description are required." });
+    // 2. Parallel jobs: AI Analysis and Cloudinary Storage
+    const [analysisResult, fileid] = await Promise.all([
+      analyzeResumeFull(resumeText, jobDescription),
+      uploadToCloudinary(file.path)
+    ]);
+
+    // Cleanup local file immediately
+    if (fs.existsSync(file.path)) fs.unlinkSync(file.path);
+
+    if (!analysisResult) {
+      return next(new ErrorHandler("AI failed to process the resume. Please try again.", 500));
     }
 
-    const resumeText = await extractTextFromFile(file);
-    const fileid = await uploadToCloudinary(file.path);
-    fs.unlinkSync(file.path);
+    // 3. Persist results
+    const user = await User.findById(req.user._id);
+    if (!user) return next(new ErrorHandler("User consistency error.", 404));
 
-    const extracted = await extractWithGemini(resumeText);
-    const insights = await generateInsights(resumeText, jobDescription);
+    const { extraction, analysis } = analysisResult;
+    const newResumeEntry = {
+      fileid,
+      jobDescription,
+      ...extraction,
+      ...analysis,
+      uploadedAt: new Date()
+    };
 
-    const user = await User.findById(userId);
-    user.resumes.push({ fileid, ...extracted, ...insights, jobDescription });
+    user.resumes.push(newResumeEntry);
     await user.save();
+
+    // Invalidate cache
+    await redisClient.del(`user:${user._id}`);
 
     res.status(200).json({
       success: true,
-      message: "Resume uploaded successfully.",
-      data: user.resumes.slice(-1)[0],
+      message: "Resume processed successfully",
+      data: user.resumes[user.resumes.length - 1],
     });
+
   } catch (error) {
-    console.error("Error:", error);
-    res.status(500).json({ message: "Internal server error", error: error.message });
+    // Final safety cleanup
+    if (file?.path && fs.existsSync(file.path)) fs.unlinkSync(file.path);
+    return next(new ErrorHandler(error.message, 500));
   }
-};
+});

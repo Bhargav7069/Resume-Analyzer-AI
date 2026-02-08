@@ -1,19 +1,15 @@
-const express = require('express');
-const { register, login, refresh, getUser, logout, deleteResume } = require('../controllers/auth.controller');
-const { isAuthenticated } = require('../middlewares/auth.middleware');
-const { registerValidator, loginValidator } = require('../middlewares/auth.validators');
-const userRouter = express.Router();
+import express from 'express';
+import { register, login, logout, getUser, refresh, deleteResume } from '../controllers/auth.controller.js';
+import { isAuthenticated } from '../middlewares/auth.middleware.js';
+import { registerValidator, loginValidator } from '../middlewares/auth.validators.js';
 
-userRouter.post("/auth/register", registerValidator, register);
+const router = express.Router();
 
-userRouter.post("/auth/login", loginValidator, login);
+router.post('/register', registerValidator, register);
+router.post('/login', loginValidator, login);
+router.get('/logout', logout);
+router.get('/me', isAuthenticated, getUser);
+router.get('/refresh-token', refresh);
+router.delete('/resume/:resumeId', isAuthenticated, deleteResume);
 
-userRouter.get("/auth/refresh", refresh);
-
-userRouter.get("/auth/me", isAuthenticated, getUser);
-
-userRouter.get("/auth/logout", isAuthenticated, logout);
-
-userRouter.delete('/resumes/:resumeId', isAuthenticated, deleteResume);
-
-module.exports = userRouter;
+export default router;

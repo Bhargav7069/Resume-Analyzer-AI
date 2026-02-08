@@ -1,11 +1,9 @@
-    // routes.js or wherever you define routes
+import express from "express";
+const router = express.Router();
+import { generateResumeInsightsFromDb } from "../controllers/insights.controller.js";
+import { isAuthenticated } from "../middlewares/auth.middleware.js";
 
-    const express = require("express");
-    const router = express.Router();
-    const { generateResumeInsightsFromDb } = require("../controllers/insights.controller");
-    const { protect, isAuthenticated } = require("../middlewares/auth.middleware");
+// Route to generate insights from the last added resume
+router.get("/generate-insights", isAuthenticated, generateResumeInsightsFromDb);
 
-    // Route to generate insights from the last added resume
-    router.get("/generate-insights", isAuthenticated, generateResumeInsightsFromDb);
-
-    module.exports = router;
+export default router;

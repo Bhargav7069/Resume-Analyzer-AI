@@ -1,166 +1,167 @@
-require("dotenv").config();
-const jwt = require("jsonwebtoken");
-const User = require("../models/user.model");
-const sendToken = require("../utils/jwtToken");
+import jwt from "jsonwebtoken";
+import User from "../models/user.model.js";
+import sendToken, { getCookieOptions } from "../utils/jwtToken.js";
+import catchAsync from "../utils/catchAsync.js";
+import ErrorHandler from "../utils/errorHandler.js";
+import config from "../config/config.js";
+import redisClient from "../config/redis.js";
+
 
 // Register user
-const register = async (req, res) => {
-  try {
-    const { name, email, password } = req.body;
+export const register = catchAsync(async (req, res, next) => {
+  const { name, email, password } = req.body;
+  console.log("📝 Registration Attempt:", name, email);
 
-    const emailExists = await User.findOne({ email });
-    if (emailExists) {
-      return res.status(400).json({
-        success: false,
-        message: "User email already exists!",
-      });
-    }
-
-    const newUser = new User({ name, email, password });
-    await newUser.save();
-
-    res.status(201).json({
-      success: true,
-      message: "User created successfully",
-      data: newUser,
-    });
-  } catch (error) {
-    console.error("Register Error:", error);
-    res.status(500).json({ success: false, message: "Internal server error" });
+  if (!name || !email || !password) {
+    return next(new ErrorHandler("Please provide all fields", 400));
   }
-};
+
+  const emailExists = await User.findOne({ email });
+  if (emailExists) {
+    return next(new ErrorHandler("User email already exists!", 400));
+  }
+
+  const user = await User.create({ name, email, password });
+
+  // Clear cache for safety (though user is new, good practice)
+  await redisClient.del(`user:${user._id}`);
+
+  sendToken(user, 201, res, "User created successfully");
+});
 
 // Login user
-const login = async (req, res) => {
-  try {
-    const { email, password } = req.body;
+export const login = catchAsync(async (req, res, next) => {
+  const { email, password } = req.body;
+  console.log("🔑 Login Attempt:", email);
 
-    if (!email || !password) {
-      return res.status(400).json({
-        success: false,
-        message: "Please provide email and password",
-      });
-    }
-
-    const user = await User.findOne({ email });
-    if (!user || !(await user.comparePassword(password))) {
-      return res.status(400).json({
-        success: false,
-        message: "Invalid credentials!",
-      });
-    }
-
-    sendToken(user, 200, res);
-  } catch (error) {
-    console.error("Login Error:", error);
-    res.status(500).json({ success: false, message: "Internal server error" });
+  if (!email || !password) {
+    return next(new ErrorHandler("Please provide email and password", 400));
   }
-};
+
+  const user = await User.findOne({ email }).select("+password");
+
+  if (!user) {
+    console.log("❌ Login failed: User not found in database.");
+    return next(new ErrorHandler("Invalid credentials", 401));
+  }
+
+  const isPasswordMatched = await user.comparePassword(password);
+  if (!isPasswordMatched) {
+    console.log("❌ Login failed: Password does not match.");
+    return next(new ErrorHandler("Invalid credentials", 401));
+  }
+
+  console.log("✅ Login successful: User authenticated.");
+
+  // Clear existing cache on login
+  await redisClient.del(`user:${user._id}`);
+
+  sendToken(user, 200, res);
+});
 
 // Refresh access token
-const refresh = async (req, res) => {
+export const refresh = catchAsync(async (req, res, next) => {
+  const { refreshToken } = req.cookies;
+
+  if (!refreshToken) {
+    return next(new ErrorHandler("Refresh token missing", 401));
+  }
+
+  let decoded;
   try {
-    const refreshToken = req.cookies.refreshToken;
-    if (!refreshToken)
-      return res.status(401).json({ success: false, message: "Refresh token missing" });
+    decoded = jwt.verify(refreshToken, config.JWT_REFRESH_SECRET);
+  } catch (err) {
+    return next(new ErrorHandler("Invalid or expired refresh token", 401));
+  }
 
-    const decoded = jwt.verify(refreshToken, process.env.JWT_REFRESH_SECRET);
-    const user = await User.findById(decoded.id);
-    if (!user)
-      return res.status(401).json({ success: false, message: "Invalid token" });
+  const user = await User.findById(decoded.id);
+  if (!user) {
+    return next(new ErrorHandler("User not found", 401));
+  }
 
-    const accessToken = user.getAccessToken();
+  const accessToken = user.getAccessToken();
 
-    res.cookie("accessToken", accessToken, {
-      httpOnly: true,
-      sameSite: "none",
-      secure: true,
-      expires: new Date(Date.now() + 30 * 60 * 1000), // 5 min
-    });
-
-    res.cookie("refreshToken", refreshToken, {
-      httpOnly: true,
-      sameSite: "none",
-      secure: true,
-      expires: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000), // 7 days
-    });
-
-    res.status(200).json({
+  res.cookie("accessToken", accessToken, getCookieOptions('access'))
+    .status(200)
+    .json({
       success: true,
-      message: "Access token refreshed successfully",
+      message: "Access token refreshed",
       accessToken,
     });
-  } catch (error) {
-    console.error("Refresh Error:", error);
-    res.status(401).json({ success: false, message: "Token expired or invalid" });
-  }
-};
+});
 
-// Get logged-in user
-const getUser = async (req, res) => {
-  try {
-    const user = await User.findById(req.user._id).select("-password -__v");
-    if (!user)
-      return res.status(404).json({ success: false, message: "User not found" });
+// Get logged-in user profile
+export const getUser = catchAsync(async (req, res, next) => {
+  const cacheKey = `user:${req.user._id}`;
+  console.log(cacheKey);
 
-    res.status(200).json({
+  // 1. Check Redis Cache
+  const cachedUser = await redisClient.get(cacheKey);
+
+  if (cachedUser) {
+    console.log("🚀 Cache hit");
+    return res.status(200).json({
       success: true,
-      message: "User fetched successfully",
-      data: user,
+      data: JSON.parse(cachedUser),
     });
-  } catch (error) {
-    console.error("Get User Error:", error);
-    res.status(500).json({ success: false, message: "Internal server error" });
   }
-};
+
+  // 2. Cache miss - Fetch from MongoDB
+  console.log("⚡ Cache miss");
+  const user = await User.findById(req.user._id).select("-password -__v");
+  if (!user) {
+    return next(new ErrorHandler("User not found", 404));
+  }
+
+  // 3. Store in Redis (60 seconds expiry)
+  await redisClient.setEx(cacheKey, 60, JSON.stringify(user));
+
+  res.status(200).json({
+    success: true,
+    data: user,
+  });
+});
 
 // Logout user
-const logout = async (req, res) => {
-  try {
-    res.cookie("accessToken", "", {
-      httpOnly: true,
-      expires: new Date(0),
-      sameSite: "none",
-      secure: true,
-    });
-    res.cookie("refreshToken", "", {
-      httpOnly: true,
-      expires: new Date(0),
-      sameSite: "none",
-      secure: true,
-    });
+export const logout = catchAsync(async (req, res, next) => {
+  const options = {
+    expires: new Date(0),
+    httpOnly: true,
+    sameSite: config.NODE_ENV === "production" ? "none" : "lax",
+    secure: config.NODE_ENV === "production",
+  };
 
-    res.status(200).json({ success: true, message: "Logged out successfully" });
-  } catch (error) {
-    console.error("Logout Error:", error);
-    res.status(500).json({ success: false, message: "Logout failed" });
-  }
-};
+  res.cookie("accessToken", "", options)
+    .cookie("refreshToken", "", options)
+    .status(200)
+    .json({ success: true, message: "Logged out successfully" });
+});
 
 // Delete a resume by ID
-const deleteResume = async (req, res) => {
-  try {
-    const userId = req.user._id;
-    const { resumeId } = req.params;
+export const deleteResume = catchAsync(async (req, res, next) => {
+  const userId = req.user._id;
+  const { resumeId } = req.params;
 
-    const user = await User.findById(userId);
-    if (!user) return res.status(404).json({ success: false, message: "User not found" });
-
-    const resumeIndex = user.resumes.findIndex(r => r._id.toString() === resumeId);
-    if (resumeIndex === -1) return res.status(404).json({ success: false, message: "Resume not found" });
-
-    user.resumes.splice(resumeIndex, 1);
-    await user.save();
-
-    res.status(200).json({
-      success: true,
-      message: "Resume deleted successfully",
-      resumes: user.resumes,
-    });
-  } catch (error) {
-    console.error("Delete Resume Error:", error);
-    res.status(500).json({ success: false, message: "Internal server error" });
+  const user = await User.findById(userId);
+  if (!user) {
+    return next(new ErrorHandler("User not found", 404));
   }
-};
 
-module.exports = { register, login, refresh, getUser, logout, deleteResume };
+  const initialLength = user.resumes.length;
+  user.resumes = user.resumes.filter(r => r._id.toString() !== resumeId);
+
+  if (user.resumes.length === initialLength) {
+    return next(new ErrorHandler("Resume not found", 404));
+  }
+
+  await user.save();
+
+  // Invalidate cache
+  await redisClient.del(`user:${userId}`);
+
+  res.status(200).json({
+    success: true,
+    message: "Resume deleted successfully",
+    resumes: user.resumes,
+  });
+});

@@ -122,7 +122,7 @@ const Result = () => {
       toast.dismiss(loadingToast);
     }
   }, [lastResume]);
-console.log("SkillGapAnalysis Data:", lastResume?.skillGapAnalysis);
+  console.log("SkillGapAnalysis Data:", lastResume?.skillGapAnalysis);
 
   if (isLoading) return <LoadingSpinner />;
 

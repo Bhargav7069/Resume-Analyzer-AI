@@ -1,7 +1,8 @@
-const mongoose = require("mongoose");
-const bcrypt = require("bcrypt");
-const jwt = require("jsonwebtoken");
-require("dotenv").config();
+import mongoose from "mongoose";
+import bcrypt from "bcrypt";
+import jwt from "jsonwebtoken";
+import dotenv from "dotenv";
+dotenv.config();
 
 const userSchema = new mongoose.Schema({
   name: {
@@ -16,7 +17,7 @@ const userSchema = new mongoose.Schema({
     lowercase: true,
     trim: true
   },
-  password: { 
+  password: {
     type: String,
     required: [true, "Password is required"],
     minlength: 8,
@@ -52,7 +53,7 @@ const userSchema = new mongoose.Schema({
       },
       overallAnalysis: String
     }
-  ],  
+  ],
 }, { timestamps: true });
 
 // hash password
@@ -88,7 +89,7 @@ userSchema.methods.getRefreshToken = function () {
   });
 };
 
-module.exports = mongoose.model("User", userSchema);
+export default mongoose.model("User", userSchema);
 
 
 
